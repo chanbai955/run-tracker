@@ -218,29 +218,84 @@
         } 
     }
 
-    function downloadPDF() {
-        const { jsPDF } = window.jspdf;
-        const doc = new jsPDF();
-        doc.text("Running Performance Report", 14, 20);
-        doc.autoTable({ 
-            startY: 30, 
-            head: [['Run #', 'Date', 'Distance', 'Duration', 'Pace']], 
-            body: runs.map((d,i) => [`${runs.length - i}`, formatDateUK(d.date), `${d.distance.toFixed(2)} km`, formatTimeDisplay(d.duration), `${formatPace(d.distance, d.duration)}/km`]), 
-            headStyles: { fillColor: [0, 137, 123] } 
-        });
-        doc.save(`Run_Report_${new Date().toISOString().split('T')[0]}.pdf`);
+    async function saveOrShareFile(base64Data, fileName, fallbackFn) {
+        if (window.Capacitor && window.Capacitor.isNativePlatform()) {
+            try {
+                const { Filesystem, Share } = window.Capacitor.Plugins;
+                const saved = await Filesystem.writeFile({
+                    path: fileName,
+                    data: base64Data,
+                    directory: "CACHE"
+                });
+                await Share.share({
+                    title: fileName,
+                    url: saved.uri,
+                    dialogTitle: "Save or Share " + fileName
+                });
+            } catch (err) {
+                alert("Export error: " + (err.message || err));
+            }
+        } else {
+            fallbackFn();
+        }
     }
 
-    function downloadJPG() {
-        const historyBox = document.getElementById('history');
+    async function downloadPDF() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        const totalDist = runs.reduce((sum, e) => sum + e.distance, 0);
+        const totalTime = runs.reduce((sum, e) => sum + (e.duration || 0), 0);
+        const avgPace = totalDist > 0 ? formatPace(totalDist, totalTime) : "0:00";
+
+        doc.setFontSize(18);
+        doc.setTextColor(44, 62, 80);
+        doc.text("Running Performance Report", 14, 20);
+
+        doc.setFontSize(11);
+        doc.setTextColor(80, 80, 80);
+        doc.text(`Total Distance: ${totalDist.toFixed(2)} km  |  Total Time: ${formatTimeDisplay(totalTime)}  |  Avg Pace: ${avgPace}/km`, 14, 28);
+
+        doc.autoTable({ 
+            startY: 34, 
+            head: [["Run #", "Date", "Distance", "Duration", "Pace"]], 
+            body: runs.map((d, i) => [
+                `${runs.length - i}`, 
+                formatDateUK(d.date), 
+                `${d.distance.toFixed(2)} km`, 
+                formatTimeDisplay(d.duration), 
+                `${formatPace(d.distance, d.duration)}/km`
+            ]),
+            foot: [[
+                "TOTAL",
+                `${runs.length} Runs`,
+                `${totalDist.toFixed(2)} km`,
+                formatTimeDisplay(totalTime),
+                `${avgPace}/km`
+            ]],
+            headStyles: { fillColor: [0, 137, 123] },
+            footStyles: { fillColor: [240, 242, 245], textColor: [44, 62, 80], fontStyle: "bold" }
+        });
+
+        const fileName = `Run_Report_${new Date().toISOString().split("T")[0]}.pdf`;
+        const base64 = doc.output("datauristring").split(",")[1];
+        await saveOrShareFile(base64, fileName, () => doc.save(fileName));
+    }
+
+    async function downloadJPG() {
+        const historyBox = document.getElementById("history");
         const originalMaxHeight = historyBox.style.maxHeight;
-        historyBox.style.maxHeight = 'none';
-        html2canvas(document.getElementById('trackerCard'), { scale: 2 }).then(canvas => {
-            const link = document.createElement('a');
-            link.download = `Run_Summary_${new Date().toISOString().split('T')[0]}.jpg`;
-            link.href = canvas.toDataURL('image/jpeg', 0.9);
+        historyBox.style.maxHeight = "none";
+        const canvas = await html2canvas(document.getElementById("trackerCard"), { scale: 2 });
+        historyBox.style.maxHeight = originalMaxHeight;
+
+        const fileName = `Run_Summary_${new Date().toISOString().split("T")[0]}.jpg`;
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
+        const base64 = dataUrl.split(",")[1];
+        await saveOrShareFile(base64, fileName, () => {
+            const link = document.createElement("a");
+            link.download = fileName;
+            link.href = dataUrl;
             link.click();
-            historyBox.style.maxHeight = originalMaxHeight;
         });
     }
 
