@@ -20,8 +20,12 @@
     .export-menu { display: none; position: absolute; top: 40px; right: 0; background: white; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 10; width: 140px; overflow: hidden; border: 1px solid #edf2f7; }
     .export-menu button { width: 100%; padding: 10px; background: none; color: #2c3e50; border: none; text-align: left; font-size: 13px; cursor: pointer; border-bottom: 1px solid #edf2f7; display: flex; align-items: center; gap: 8px; }
     .export-menu button:hover { background: #f8fafc; color: #00897b; }
-    h2 { color: #2c3e50; margin-top: 0; }
-    .progress-container { background: #e0e0e0; border-radius: 25px; overflow: hidden; height: 30px; margin: 15px 0; }
+    h2 { color: #2c3e50; margin: 0 0 4px 0; }
+    .subtitle-wrapper { display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 10px; padding: 3px 12px; border-radius: 14px; background: #f0fdf4; border: 1px solid #ccf2e8; }
+    #eventTitle { font-size: 13px; font-weight: 600; color: #00897b; outline: none; border-bottom: 1px dashed transparent; min-width: 40px; cursor: text; letter-spacing: 0.3px; }
+    #eventTitle:focus { border-bottom-color: #00897b; }
+    .edit-title-icon { font-size: 10px; color: #00897b; opacity: 0.75; cursor: pointer; }
+    .progress-container { background: #e0e0e0; border-radius: 25px; overflow: hidden; height: 30px; margin: 12px 0 15px; }
     .progress-bar { background: #00897b; height: 100%; color: white; text-align: center; line-height: 30px; font-weight: bold; transition: width 0.5s; }
     .goal-reached-bar { background: #f1c40f !important; color: #2c3e50 !important; }
     @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
@@ -68,6 +72,11 @@
     </div>
 
     <h2>Run Tracker <i class="fas fa-running"></i></h2>
+    <div class="subtitle-wrapper">
+      <span id="eventTitle" contenteditable="true" spellcheck="false" onblur="saveEventTitle()" onkeydown="handleTitleKey(event)">2027 Virtual Run</span>
+      <i class="fas fa-pencil-alt edit-title-icon" onclick="focusEventTitle()" title="Edit Title"></i>
+    </div>
+
     <div class="progress-container"><div class="progress-bar" id="progressBar">0.00 km</div></div>
     <button class="goal-button" id="goalDisplay">🎯 Goal: 50 km</button>
 
@@ -121,8 +130,37 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "runDataPro", DUE_DATE_KEY = "runDueDate", GOAL_KEY = "runGoal";
+    const STORAGE_KEY = "runDataPro", DUE_DATE_KEY = "runDueDate", GOAL_KEY = "runGoal", TITLE_KEY = "runEventTitle";
     let runs = [], totalGoal = parseFloat(localStorage.getItem(GOAL_KEY)) || 50, editIndex = null;
+
+    function loadEventTitle() {
+      const savedTitle = localStorage.getItem(TITLE_KEY);
+      if (savedTitle) document.getElementById("eventTitle").textContent = savedTitle;
+    }
+
+    function saveEventTitle() {
+      const el = document.getElementById("eventTitle");
+      const text = el.textContent.trim() || "2027 Virtual Run";
+      el.textContent = text;
+      localStorage.setItem(TITLE_KEY, text);
+    }
+
+    function focusEventTitle() {
+      const el = document.getElementById("eventTitle");
+      el.focus();
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }
+
+    function handleTitleKey(e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        e.target.blur();
+      }
+    }
 
     function closeApp() {
       if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
@@ -257,10 +295,11 @@
         const totalDist = runs.reduce((sum, e) => sum + e.distance, 0);
         const totalTime = runs.reduce((sum, e) => sum + (e.duration || 0), 0);
         const avgPace = totalDist > 0 ? formatPace(totalDist, totalTime) : "0:00";
+        const eventTitle = document.getElementById("eventTitle").textContent.trim();
 
         doc.setFontSize(18);
         doc.setTextColor(44, 62, 80);
-        doc.text("Running Performance Report", 14, 20);
+        doc.text(`Running Performance Report - ${eventTitle}`, 14, 20);
 
         doc.setFontSize(11);
         doc.setTextColor(80, 80, 80);
@@ -312,7 +351,7 @@
 
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) { runs = JSON.parse(saved); sortAndSave(); }
-    updateGoalDisplay(); updateProgress();
+    loadEventTitle(); updateGoalDisplay(); updateProgress();
   </script>
 </body>
 </html>
