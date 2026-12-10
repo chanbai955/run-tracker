@@ -12,8 +12,10 @@
   <style>
     body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f2f5; text-align: center; margin: 0; padding: 10px; }
     .modal-content { background: #fff; border-radius: 16px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08); padding: 20px; max-width: 420px; margin: auto; position: relative; }
+    .close-app-btn { position: absolute; top: 15px; left: 15px; background: #e74c3c; color: white; width: 35px; height: 35px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; border: none; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: transform 0.2s; padding: 0; }
+    .close-app-btn:hover { transform: scale(1.1); }
     .export-wrapper { position: absolute; top: 15px; right: 15px; }
-    .disk-btn { background: #00897b; color: white; width: 35px; height: 35px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; border: none; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: transform 0.2s; }
+    .disk-btn { background: #00897b; color: white; width: 35px; height: 35px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; border: none; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: transform 0.2s; padding: 0; }
     .disk-btn:hover { transform: scale(1.1); }
     .export-menu { display: none; position: absolute; top: 40px; right: 0; background: white; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 10; width: 140px; overflow: hidden; border: 1px solid #edf2f7; }
     .export-menu button { width: 100%; padding: 10px; background: none; color: #2c3e50; border: none; text-align: left; font-size: 13px; cursor: pointer; border-bottom: 1px solid #edf2f7; display: flex; align-items: center; gap: 8px; }
@@ -56,6 +58,7 @@
 <body>
 
   <div class="modal-content" id="trackerCard">
+    <button class="close-app-btn" onclick="closeApp()" title="Close App"><i class="fas fa-times"></i></button>
     <div class="export-wrapper">
         <button class="disk-btn" onclick="toggleExportMenu()"><i class="fas fa-save"></i></button>
         <div class="export-menu" id="exportMenu">
@@ -120,6 +123,14 @@
   <script>
     const STORAGE_KEY = "runDataPro", DUE_DATE_KEY = "runDueDate", GOAL_KEY = "runGoal";
     let runs = [], totalGoal = parseFloat(localStorage.getItem(GOAL_KEY)) || 50, editIndex = null;
+
+    function closeApp() {
+      if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+        window.Capacitor.Plugins.App.exitApp();
+      } else {
+        window.close();
+      }
+    }
 
     function toggleExportMenu() { const menu = document.getElementById('exportMenu'); menu.style.display = (menu.style.display === 'block') ? 'none' : 'block'; }
     window.onclick = function(e) { if (!e.target.closest('.export-wrapper')) document.getElementById('exportMenu').style.display = 'none'; }
@@ -257,7 +268,7 @@
 
         doc.autoTable({ 
             startY: 34, 
-            head: [["Run #", "Date", "Distance", "Duration", "Pace"]], 
+            head: [['Run #', 'Date', 'Distance', 'Duration', 'Pace']], 
             body: runs.map((d, i) => [
                 `${runs.length - i}`, 
                 formatDateUK(d.date), 
@@ -266,33 +277,33 @@
                 `${formatPace(d.distance, d.duration)}/km`
             ]),
             foot: [[
-                "TOTAL",
+                'TOTAL',
                 `${runs.length} Runs`,
                 `${totalDist.toFixed(2)} km`,
                 formatTimeDisplay(totalTime),
                 `${avgPace}/km`
             ]],
             headStyles: { fillColor: [0, 137, 123] },
-            footStyles: { fillColor: [240, 242, 245], textColor: [44, 62, 80], fontStyle: "bold" }
+            footStyles: { fillColor: [240, 242, 245], textColor: [44, 62, 80], fontStyle: 'bold' }
         });
 
-        const fileName = `Run_Report_${new Date().toISOString().split("T")[0]}.pdf`;
+        const fileName = `Run_Report_${new Date().toISOString().split('T')[0]}.pdf`;
         const base64 = doc.output("datauristring").split(",")[1];
         await saveOrShareFile(base64, fileName, () => doc.save(fileName));
     }
 
     async function downloadJPG() {
-        const historyBox = document.getElementById("history");
+        const historyBox = document.getElementById('history');
         const originalMaxHeight = historyBox.style.maxHeight;
-        historyBox.style.maxHeight = "none";
-        const canvas = await html2canvas(document.getElementById("trackerCard"), { scale: 2 });
+        historyBox.style.maxHeight = 'none';
+        const canvas = await html2canvas(document.getElementById('trackerCard'), { scale: 2 });
         historyBox.style.maxHeight = originalMaxHeight;
 
-        const fileName = `Run_Summary_${new Date().toISOString().split("T")[0]}.jpg`;
-        const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
+        const fileName = `Run_Summary_${new Date().toISOString().split('T')[0]}.jpg`;
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
         const base64 = dataUrl.split(",")[1];
         await saveOrShareFile(base64, fileName, () => {
-            const link = document.createElement("a");
+            const link = document.createElement('a');
             link.download = fileName;
             link.href = dataUrl;
             link.click();
