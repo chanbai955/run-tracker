@@ -2,9 +2,12 @@
   "name": "pro-run-tracker",
   "version": "1.0.0",
   "description": "Pro Run Tracker Android App",
-  "scripts": { "build": "echo 'No build step needed'" },
+  "scripts": {
+    "build": "echo 'No build step needed'"
+  },
   "dependencies": {
     "@capacitor/android": "^6.0.0",
+    "@capacitor/app": "^6.0.0",
     "@capacitor/core": "^6.0.0",
     "@capacitor/filesystem": "^6.0.0",
     "@capacitor/share": "^6.0.0"
