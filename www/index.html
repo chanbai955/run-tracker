@@ -8,21 +8,17 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-  
   <style>
     body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f2f5; text-align: center; margin: 0; padding: 10px; }
     .modal-content { background: #fff; border-radius: 16px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08); padding: 20px; max-width: 420px; margin: auto; position: relative; }
-    .close-app-btn { position: absolute; top: 15px; left: 15px; background: #e74c3c; color: white; width: 35px; height: 35px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; border: none; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: transform 0.2s; padding: 0; }
-    .close-app-btn:hover { transform: scale(1.1); }
-    .export-wrapper { position: absolute; top: 15px; right: 15px; }
-    .disk-btn { background: #00897b; color: white; width: 35px; height: 35px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; border: none; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: transform 0.2s; padding: 0; }
-    .disk-btn:hover { transform: scale(1.1); }
-    .export-menu { display: none; position: absolute; top: 40px; right: 0; background: white; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 10; width: 140px; overflow: hidden; border: 1px solid #edf2f7; }
+    .close-app-btn { position: absolute; top: 15px; left: 15px; background: #e74c3c; color: white; width: 35px; height: 35px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; border: none; box-shadow: 0 4px 6px rgba(0,0,0,0.1); padding: 0; z-index: 20; }
+    .export-wrapper { position: absolute; top: 15px; right: 15px; z-index: 20; }
+    .disk-btn { background: #00897b; color: white; width: 35px; height: 35px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; border: none; box-shadow: 0 4px 6px rgba(0,0,0,0.1); padding: 0; }
+    .export-menu { display: none; position: absolute; top: 40px; right: 0; background: white; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 30; width: 140px; overflow: hidden; border: 1px solid #edf2f7; }
     .export-menu button { width: 100%; padding: 10px; background: none; color: #2c3e50; border: none; text-align: left; font-size: 13px; cursor: pointer; border-bottom: 1px solid #edf2f7; display: flex; align-items: center; gap: 8px; }
-    .export-menu button:hover { background: #f8fafc; color: #00897b; }
     h2 { color: #2c3e50; margin: 0 0 4px 0; }
     .subtitle-wrapper { display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 10px; padding: 3px 12px; border-radius: 14px; background: #f0fdf4; border: 1px solid #ccf2e8; }
-    #eventTitle { font-size: 13px; font-weight: 600; color: #00897b; outline: none; border-bottom: 1px dashed transparent; min-width: 40px; cursor: text; letter-spacing: 0.3px; }
+    #eventTitle { font-size: 13px; font-weight: 600; color: #00897b; outline: none; border-bottom: 1px dashed transparent; min-width: 40px; cursor: text; }
     #eventTitle:focus { border-bottom-color: #00897b; }
     .edit-title-icon { font-size: 10px; color: #00897b; opacity: 0.75; cursor: pointer; }
     .progress-container { background: #e0e0e0; border-radius: 25px; overflow: hidden; height: 30px; margin: 12px 0 15px; }
@@ -47,11 +43,9 @@
     .edit-btn { background: #3498db; }
     .del-btn { background: #e74c3c; }
     #details { margin: 15px 0; padding: 10px; background: #f1f2f6; border-radius: 8px; font-size: 13px; line-height: 1.6; }
-    .modal { display: none; position: fixed; z-index: 100; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(3px); }
-
-    /* Compact Calendar Icon styling */
+    .modal { display: none; position: fixed; z-index: 100; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); }
     .target-container { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 15px 0 5px; }
-    .cal-icon-badge { width: 34px; height: 38px; background: #fff; border: 1.5px solid #34495e; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; align-items: center; flex-shrink: 0; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .cal-icon-badge { width: 34px; height: 38px; background: #fff; border: 1.5px solid #34495e; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
     .cal-icon-header { background: #e74c3c; color: white; width: 100%; font-size: 8px; padding: 1px 0; font-weight: bold; text-transform: uppercase; }
     .cal-icon-day { color: #2c3e50; font-size: 15px; line-height: 22px; font-weight: bold; }
     .target-info { text-align: left; }
@@ -62,13 +56,13 @@
 <body>
 
   <div class="modal-content" id="trackerCard">
-    <button class="close-app-btn" onclick="closeApp()" title="Close App"><i class="fas fa-times"></i></button>
+    <button type="button" class="close-app-btn" onclick="closeApp()" title="Close App"><i class="fas fa-times"></i></button>
     <div class="export-wrapper">
-        <button class="disk-btn" onclick="toggleExportMenu()"><i class="fas fa-save"></i></button>
-        <div class="export-menu" id="exportMenu">
-            <button onclick="downloadPDF()"><i class="fas fa-file-pdf"></i> Save PDF</button>
-            <button onclick="downloadJPG()"><i class="fas fa-image"></i> Save JPG</button>
-        </div>
+      <button type="button" class="disk-btn" onclick="toggleExportMenu()"><i class="fas fa-save"></i></button>
+      <div class="export-menu" id="exportMenu">
+        <button type="button" onclick="downloadPDF()"><i class="fas fa-file-pdf"></i> Save PDF</button>
+        <button type="button" onclick="downloadJPG()"><i class="fas fa-image"></i> Save JPG</button>
+      </div>
     </div>
 
     <h2>Run Tracker <i class="fas fa-running"></i></h2>
@@ -78,26 +72,26 @@
     </div>
 
     <div class="progress-container"><div class="progress-bar" id="progressBar">0.00 km</div></div>
-    <button class="goal-button" id="goalDisplay">🎯 Goal: 50 km</button>
+    <button type="button" class="goal-button" id="goalDisplay">🎯 Goal: 50 km</button>
 
     <div class="control-group">
-      <input type="number" id="goalInput" placeholder="Set Goal (km)" />
-      <button class="km-btn" onclick="updateGoal()">Update</button>
+      <input type="number" step="any" id="goalInput" placeholder="Set Goal (km)" />
+      <button type="button" class="km-btn" onclick="updateGoal()">Update</button>
     </div>
 
     <div class="control-group">
-      <input type="number" id="distanceInput" placeholder="Dist (km)" style="flex: 1.2;"/>
+      <input type="number" step="any" id="distanceInput" placeholder="Dist (km)" style="flex: 1.2;"/>
       <input type="number" id="durationHrInput" placeholder="Hr" style="flex: 0.6;"/>
       <input type="number" id="durationMinInput" placeholder="Min" style="flex: 0.6;"/>
       <input type="number" id="durationSecInput" placeholder="Sec" style="flex: 0.6;"/>
     </div>
     <div class="control-group">
-      <button class="add-btn" onclick="addRun()">Add Run</button>
-      <button class="reset-btn" onclick="resetProgress()">Reset</button>
+      <button type="button" class="add-btn" onclick="addRun()">Add Run</button>
+      <button type="button" class="reset-btn" onclick="resetProgress()">Reset</button>
     </div>
 
     <div class="date-input-wrapper">
-      <input type="date" id="dueDateInput" class="clean-date-input" onchange="setDueDate()" onclick="this.showPicker()" />
+      <input type="date" id="dueDateInput" class="clean-date-input" onchange="setDueDate()" onclick="if(this.showPicker)this.showPicker()" />
       <div class="date-label-overlay">Target Date</div>
     </div>
 
@@ -120,22 +114,30 @@
     <div class="modal-content" style="margin-top: 100px;">
       <h3>Edit Run Date</h3>
       <div class="date-input-wrapper">
-        <input type="text" id="modalDateDisplay" placeholder="" readonly onclick="document.getElementById('hiddenDateInput').showPicker()" />
+        <input type="text" id="modalDateDisplay" readonly onclick="document.getElementById('hiddenDateInput').click()" />
         <div class="date-label-overlay">Select Date</div>
-        <input type="date" id="hiddenDateInput" style="position:absolute; opacity:0; pointer-events:none; left:0; top:0; width:100%; height:100%;" onchange="saveEditDate()" />
+        <input type="date" id="hiddenDateInput" style="position:absolute; opacity:0; left:0; top:0; width:100%; height:100%;" onchange="saveEditDate()" />
       </div>
       <br>
-      <button onclick="closeEditModal()" style="background:#dfe6e9; color:#2d3436; width:100%;">Cancel</button>
+      <button type="button" onclick="closeEditModal()" style="background:#dfe6e9; color:#2d3436; width:100%;">Cancel</button>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "runDataPro", DUE_DATE_KEY = "runDueDate", GOAL_KEY = "runGoal", TITLE_KEY = "runEventTitle";
-    let runs = [], totalGoal = parseFloat(localStorage.getItem(GOAL_KEY)) || 50, editIndex = null;
+    const STORAGE_KEY = "runDataPro";
+    const DUE_DATE_KEY = "runDueDate";
+    const GOAL_KEY = "runGoal";
+    const TITLE_KEY = "runEventTitle";
+
+    let runs = [];
+    let totalGoal = parseFloat(localStorage.getItem(GOAL_KEY)) || 50;
+    let editIndex = null;
 
     function loadEventTitle() {
       const savedTitle = localStorage.getItem(TITLE_KEY);
-      if (savedTitle) document.getElementById("eventTitle").textContent = savedTitle;
+      if (savedTitle) {
+        document.getElementById("eventTitle").textContent = savedTitle;
+      }
     }
 
     function saveEventTitle() {
@@ -163,22 +165,30 @@
     }
 
     function closeApp() {
-      if (window.AndroidNative && window.AndroidNative.exitApp) {
+      if (window.AndroidNative && typeof window.AndroidNative.exitApp === "function") {
         window.AndroidNative.exitApp();
       } else {
         window.close();
       }
     }
 
-    function toggleExportMenu() { const menu = document.getElementById('exportMenu'); menu.style.display = (menu.style.display === 'block') ? 'none' : 'block'; }
-    window.onclick = function(e) { if (!e.target.closest('.export-wrapper')) document.getElementById('exportMenu').style.display = 'none'; }
+    function toggleExportMenu() {
+      const menu = document.getElementById("exportMenu");
+      menu.style.display = (menu.style.display === "block") ? "none" : "block";
+    }
+
+    window.onclick = function(e) {
+      if (!e.target.closest(".export-wrapper")) {
+        document.getElementById("exportMenu").style.display = "none";
+      }
+    };
 
     function formatPace(km, totalMin) {
       if (!km || !totalMin) return "0:00";
       const totalSeconds = (totalMin * 60) / km;
       const m = Math.floor(totalSeconds / 60);
       const s = Math.round(totalSeconds % 60);
-      return `${m}:${s < 10 ? '0' : ''}${s}`;
+      return m + ":" + (s < 10 ? "0" : "") + s;
     }
 
     function formatTimeDisplay(totalMin) {
@@ -193,152 +203,226 @@
 
     function updateGoal() {
       const val = parseFloat(document.getElementById("goalInput").value);
-      if (val > 0) { totalGoal = val; localStorage.setItem(GOAL_KEY, totalGoal); updateGoalDisplay(); updateProgress(); }
-    }
-    function updateGoalDisplay() { document.getElementById("goalDisplay").textContent = `🎯 Goal: ${totalGoal} km`; }
-    
-    function addRun() {
-      const dInput = document.getElementById("distanceInput"), hI = document.getElementById("durationHrInput"), mI = document.getElementById("durationMinInput"), sI = document.getElementById("durationSecInput");
-      const dVal = parseFloat(dInput.value), totalMinVal = (parseFloat(hI.value)||0)*60 + (parseFloat(mI.value)||0) + (parseFloat(sI.value)||0)/60;
-      if (dVal > 0) { 
-        runs.push({ distance: dVal, duration: totalMinVal, date: new Date().toISOString() }); 
-        sortAndSave(); updateProgress(); 
-        dInput.value = ""; hI.value = ""; mI.value = ""; sI.value = "";
+      if (val > 0) {
+        totalGoal = val;
+        localStorage.setItem(GOAL_KEY, totalGoal);
+        document.getElementById("goalInput").value = "";
+        updateGoalDisplay();
+        updateProgress();
       }
     }
 
-    function resetProgress() { if (confirm("Delete ALL run history?")) { runs = []; localStorage.removeItem(STORAGE_KEY); updateProgress(); } }
-    function deleteRun(index) { if (confirm("Delete this run?")) { runs.splice(index, 1); sortAndSave(); updateProgress(); } }
-    function setDueDate() { const val = document.getElementById("dueDateInput").value; if (val) { localStorage.setItem(DUE_DATE_KEY, val); updateProgress(); } }
-    function formatDateUK(dateStr) { return new Date(dateStr).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }); }
+    function updateGoalDisplay() {
+      document.getElementById("goalDisplay").textContent = "🎯 Goal: " + totalGoal + " km";
+    }
+
+    function addRun() {
+      const dInput = document.getElementById("distanceInput");
+      const hI = document.getElementById("durationHrInput");
+      const mI = document.getElementById("durationMinInput");
+      const sI = document.getElementById("durationSecInput");
+      const dVal = parseFloat(dInput.value);
+      const totalMinVal = (parseFloat(hI.value) || 0) * 60 + (parseFloat(mI.value) || 0) + (parseFloat(sI.value) || 0) / 60;
+      if (dVal > 0) {
+        runs.push({ distance: dVal, duration: totalMinVal, date: new Date().toISOString() });
+        sortAndSave();
+        updateProgress();
+        dInput.value = "";
+        hI.value = "";
+        mI.value = "";
+        sI.value = "";
+      }
+    }
+
+    function resetProgress() {
+      if (confirm("Delete ALL run history?")) {
+        runs = [];
+        localStorage.removeItem(STORAGE_KEY);
+        updateProgress();
+      }
+    }
+
+    function deleteRun(index) {
+      if (confirm("Delete this run?")) {
+        runs.splice(index, 1);
+        sortAndSave();
+        updateProgress();
+      }
+    }
+
+    function setDueDate() {
+      const val = document.getElementById("dueDateInput").value;
+      if (val) {
+        localStorage.setItem(DUE_DATE_KEY, val);
+        updateProgress();
+      }
+    }
+
+    function formatDateUK(dateStr) {
+      return new Date(dateStr).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+    }
 
     function sortAndSave() {
-      runs.sort((a, b) => new Date(b.date) - new Date(a.date));
+      runs.sort(function(a, b) { return new Date(b.date) - new Date(a.date); });
       localStorage.setItem(STORAGE_KEY, JSON.stringify(runs));
     }
 
     function updateProgress() {
-      const totalDist = runs.reduce((sum, e) => sum + e.distance, 0);
-      const totalTime = runs.reduce((sum, e) => sum + (e.duration || 0), 0);
+      const totalDist = runs.reduce(function(sum, e) { return sum + e.distance; }, 0);
+      const totalTime = runs.reduce(function(sum, e) { return sum + (e.duration || 0); }, 0);
       const avgPace = totalDist > 0 ? formatPace(totalDist, totalTime) : "0:00";
-      
-      const isGoalAchieved = totalDist >= totalGoal, percent = Math.min((totalDist / totalGoal) * 100, 100);
+
+      const isGoalAchieved = totalDist >= totalGoal;
+      const percent = Math.min((totalDist / totalGoal) * 100, 100);
       const bar = document.getElementById("progressBar");
-      bar.style.width = percent + "%"; 
+      bar.style.width = percent + "%";
       bar.textContent = totalDist.toFixed(2) + " km";
-      if (isGoalAchieved) bar.classList.add("goal-reached-bar"); else bar.classList.remove("goal-reached-bar");
-      
-      document.getElementById("details").innerHTML = `
-        <strong>Total:</strong> ${totalDist.toFixed(2)} km | <strong>To Go:</strong> ${Math.max(0, totalGoal - totalDist).toFixed(2)} km<br>
-        <strong>Avg Pace:</strong> ${avgPace} /km | <strong>Total Time:</strong> ${formatTimeDisplay(totalTime)}
-      `;
-      
-      document.getElementById("history").innerHTML = runs.map((d, i) => `
-        <div class="run-entry">
-          <div class="run-details">
-            <strong>Run ${runs.length - i}:</strong> ${d.distance.toFixed(2)} km <br>
-            <small>${formatDateUK(d.date)} | ${formatTimeDisplay(d.duration)} | Pace: ${formatPace(d.distance, d.duration)}/km</small>
-          </div>
-          <div class="run-actions">
-            <button class="action-btn edit-btn" onclick="openEditModal(${i})" title="Edit Date"><i class="fas fa-pencil-alt"></i></button>
-            <button class="action-btn del-btn" onclick="deleteRun(${i})" title="Delete Run"><i class="fas fa-trash"></i></button>
-          </div>
-        </div>`).join("");
+      if (isGoalAchieved) bar.classList.add("goal-reached-bar");
+      else bar.classList.remove("goal-reached-bar");
+
+      document.getElementById("details").innerHTML =
+        "<strong>Total:</strong> " + totalDist.toFixed(2) + " km | <strong>To Go:</strong> " + Math.max(0, totalGoal - totalDist).toFixed(2) + " km<br>" +
+        "<strong>Avg Pace:</strong> " + avgPace + " /km | <strong>Total Time:</strong> " + formatTimeDisplay(totalTime);
+
+      document.getElementById("history").innerHTML = runs.map(function(d, i) {
+        return '<div class="run-entry">' +
+          '<div class="run-details">' +
+            '<strong>Run ' + (runs.length - i) + ':</strong> ' + d.distance.toFixed(2) + ' km <br>' +
+            '<small>' + formatDateUK(d.date) + ' | ' + formatTimeDisplay(d.duration) + ' | Pace: ' + formatPace(d.distance, d.duration) + '/km</small>' +
+          '</div>' +
+          '<div class="run-actions">' +
+            '<button type="button" class="action-btn edit-btn" onclick="openEditModal(' + i + ')" title="Edit Date"><i class="fas fa-pencil-alt"></i></button>' +
+            '<button type="button" class="action-btn del-btn" onclick="deleteRun(' + i + ')" title="Delete Run"><i class="fas fa-trash"></i></button>' +
+          '</div>' +
+        '</div>';
+      }).join("");
 
       const savedDate = localStorage.getItem(DUE_DATE_KEY);
       if (savedDate) {
         document.getElementById("targetContainer").style.display = "flex";
         const dObj = new Date(savedDate);
         document.getElementById("calDay").textContent = dObj.getDate();
-        document.getElementById("calMonth").textContent = dObj.toLocaleDateString('en-GB', { month: 'short' }).toUpperCase();
-        document.getElementById("dueDateDisplay").textContent = `Target: ${formatDateUK(savedDate)}`;
-        const diff = Math.ceil((dObj - new Date().setHours(0,0,0,0)) / 86400000);
-        document.getElementById("countdownDisplay").innerHTML = isGoalAchieved ? `<span class="blink" style="color:#2ecc71; font-weight:bold;">✅ CHALLENGE COMPLETE!</span>` : `⏳ ${diff} days left`;
+        document.getElementById("calMonth").textContent = dObj.toLocaleDateString("en-GB", { month: "short" }).toUpperCase();
+        document.getElementById("dueDateDisplay").textContent = "Target: " + formatDateUK(savedDate);
+        const diff = Math.ceil((dObj - new Date().setHours(0, 0, 0, 0)) / 86400000);
+        document.getElementById("countdownDisplay").innerHTML = isGoalAchieved
+          ? '<span class="blink" style="color:#2ecc71; font-weight:bold;">✅ CHALLENGE COMPLETE!</span>'
+          : "⏳ " + diff + " days left";
       }
     }
 
-    function openEditModal(i) { editIndex = i; document.getElementById("editModal").style.display = "block"; }
-    function closeEditModal() { document.getElementById("editModal").style.display = "none"; }
-    function saveEditDate() { 
-        const newDate = document.getElementById("hiddenDateInput").value; 
-        if (newDate && editIndex !== null) { 
-            runs[editIndex].date = new Date(newDate + "T12:00:00").toISOString(); 
-            sortAndSave(); updateProgress(); closeEditModal(); 
-        } 
+    function openEditModal(i) {
+      editIndex = i;
+      document.getElementById("editModal").style.display = "block";
     }
 
-    async function saveOrShareFile(base64Data, fileName, fallbackFn) {
-        if (window.AndroidNative && window.AndroidNative.saveFile) {
-            const mime = fileName.endsWith(".pdf") ? "application/pdf" : "image/jpeg";
-            window.AndroidNative.saveFile(base64Data, fileName, mime);
-        } else {
-            fallbackFn();
-        }
+    function closeEditModal() {
+      document.getElementById("editModal").style.display = "none";
     }
 
-    async function downloadPDF() {
-        const { jsPDF } = window.jspdf;
-        const doc = new jsPDF();
-        const totalDist = runs.reduce((sum, e) => sum + e.distance, 0);
-        const totalTime = runs.reduce((sum, e) => sum + (e.duration || 0), 0);
-        const avgPace = totalDist > 0 ? formatPace(totalDist, totalTime) : "0:00";
-        const eventTitle = document.getElementById("eventTitle").textContent.trim();
+    function saveEditDate() {
+      const newDate = document.getElementById("hiddenDateInput").value;
+      if (newDate && editIndex !== null) {
+        runs[editIndex].date = new Date(newDate + "T12:00:00").toISOString();
+        sortAndSave();
+        updateProgress();
+        closeEditModal();
+      }
+    }
 
-        doc.setFontSize(18);
-        doc.setTextColor(44, 62, 80);
-        doc.text(`Running Performance Report - ${eventTitle}`, 14, 20);
+    function saveOrShareFile(base64Data, fileName, fallbackFn) {
+      if (window.AndroidNative && typeof window.AndroidNative.saveFile === "function") {
+        const mime = fileName.endsWith(".pdf") ? "application/pdf" : "image/jpeg";
+        window.AndroidNative.saveFile(base64Data, fileName, mime);
+      } else {
+        fallbackFn();
+      }
+    }
 
-        doc.setFontSize(11);
-        doc.setTextColor(80, 80, 80);
-        doc.text(`Total Distance: ${totalDist.toFixed(2)} km  |  Total Time: ${formatTimeDisplay(totalTime)}  |  Avg Pace: ${avgPace}/km`, 14, 28);
+    function downloadPDF() {
+      document.getElementById("exportMenu").style.display = "none";
+      if (!window.jspdf) {
+        alert("PDF library loading—please check internet connection and try again.");
+        return;
+      }
+      const jsPDF = window.jspdf.jsPDF;
+      const doc = new jsPDF();
+      const totalDist = runs.reduce(function(sum, e) { return sum + e.distance; }, 0);
+      const totalTime = runs.reduce(function(sum, e) { return sum + (e.duration || 0); }, 0);
+      const avgPace = totalDist > 0 ? formatPace(totalDist, totalTime) : "0:00";
+      const eventTitle = document.getElementById("eventTitle").textContent.trim();
 
-        doc.autoTable({ 
-            startY: 34, 
-            head: [['Run #', 'Date', 'Distance', 'Duration', 'Pace']], 
-            body: runs.map((d, i) => [
-                `${runs.length - i}`, 
-                formatDateUK(d.date), 
-                `${d.distance.toFixed(2)} km`, 
-                formatTimeDisplay(d.duration), 
-                `${formatPace(d.distance, d.duration)}/km`
-            ]),
-            foot: [[
-                'TOTAL',
-                `${runs.length} Runs`,
-                `${totalDist.toFixed(2)} km`,
-                formatTimeDisplay(totalTime),
-                `${avgPace}/km`
-            ]],
-            headStyles: { fillColor: [0, 137, 123] },
-            footStyles: { fillColor: [240, 242, 245], textColor: [44, 62, 80], fontStyle: 'bold' }
-        });
+      doc.setFontSize(18);
+      doc.setTextColor(44, 62, 80);
+      doc.text("Running Performance Report - " + eventTitle, 14, 20);
 
-        const fileName = `Run_Report_${new Date().toISOString().split('T')[0]}.pdf`;
-        const base64 = doc.output("datauristring").split(",")[1];
-        await saveOrShareFile(base64, fileName, () => doc.save(fileName));
+      doc.setFontSize(11);
+      doc.setTextColor(80, 80, 80);
+      doc.text("Total Distance: " + totalDist.toFixed(2) + " km  |  Total Time: " + formatTimeDisplay(totalTime) + "  |  Avg Pace: " + avgPace + "/km", 14, 28);
+
+      doc.autoTable({
+        startY: 34,
+        head: [["Run #", "Date", "Distance", "Duration", "Pace"]],
+        body: runs.map(function(d, i) {
+          return [
+            String(runs.length - i),
+            formatDateUK(d.date),
+            d.distance.toFixed(2) + " km",
+            formatTimeDisplay(d.duration),
+            formatPace(d.distance, d.duration) + "/km"
+          ];
+        }),
+        foot: [[
+          "TOTAL",
+          runs.length + " Runs",
+          totalDist.toFixed(2) + " km",
+          formatTimeDisplay(totalTime),
+          avgPace + "/km"
+        ]],
+        headStyles: { fillColor: [0, 137, 123] },
+        footStyles: { fillColor: [240, 242, 245], textColor: [44, 62, 80], fontStyle: "bold" }
+      });
+
+      const fileName = "Run_Report_" + new Date().toISOString().split("T")[0] + ".pdf";
+      const base64 = doc.output("datauristring").split(",")[1];
+      saveOrShareFile(base64, fileName, function() { doc.save(fileName); });
     }
 
     async function downloadJPG() {
-        const historyBox = document.getElementById('history');
-        const originalMaxHeight = historyBox.style.maxHeight;
-        historyBox.style.maxHeight = 'none';
-        const canvas = await html2canvas(document.getElementById('trackerCard'), { scale: 2 });
-        historyBox.style.maxHeight = originalMaxHeight;
+      document.getElementById("exportMenu").style.display = "none";
+      if (typeof html2canvas !== "function") {
+        alert("Image library loading—please check internet connection and try again.");
+        return;
+      }
+      const historyBox = document.getElementById("history");
+      const originalMaxHeight = historyBox.style.maxHeight;
+      historyBox.style.maxHeight = "none";
+      const canvas = await html2canvas(document.getElementById("trackerCard"), { scale: 2 });
+      historyBox.style.maxHeight = originalMaxHeight;
 
-        const fileName = `Run_Summary_${new Date().toISOString().split('T')[0]}.jpg`;
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
-        const base64 = dataUrl.split(",")[1];
-        await saveOrShareFile(base64, fileName, () => {
-            const link = document.createElement('a');
-            link.download = fileName;
-            link.href = dataUrl;
-            link.click();
-        });
+      const fileName = "Run_Summary_" + new Date().toISOString().split("T")[0] + ".jpg";
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
+      const base64 = dataUrl.split(",")[1];
+      saveOrShareFile(base64, fileName, function() {
+        const link = document.createElement("a");
+        link.download = fileName;
+        link.href = dataUrl;
+        link.click();
+      });
     }
 
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) { runs = JSON.parse(saved); sortAndSave(); }
-    loadEventTitle(); updateGoalDisplay(); updateProgress();
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        runs = JSON.parse(saved);
+        sortAndSave();
+      }
+    } catch (e) {
+      runs = [];
+    }
+    loadEventTitle();
+    updateGoalDisplay();
+    updateProgress();
   </script>
 </body>
 </html>
