@@ -163,17 +163,11 @@
     }
 
     function closeApp() {
-      if (window.Capacitor && window.Capacitor.Plugins) {
-        if (window.Capacitor.Plugins.HardClose) {
-          window.Capacitor.Plugins.HardClose.exit();
-          return;
-        }
-        if (window.Capacitor.Plugins.App) {
-          window.Capacitor.Plugins.App.exitApp();
-          return;
-        }
+      if (window.AndroidNative && window.AndroidNative.exitApp) {
+        window.AndroidNative.exitApp();
+      } else {
+        window.close();
       }
-      window.close();
     }
     }
 
@@ -275,22 +269,9 @@
     }
 
     async function saveOrShareFile(base64Data, fileName, fallbackFn) {
-        if (window.Capacitor && window.Capacitor.isNativePlatform()) {
-            try {
-                const { Filesystem, Share } = window.Capacitor.Plugins;
-                const saved = await Filesystem.writeFile({
-                    path: fileName,
-                    data: base64Data,
-                    directory: "CACHE"
-                });
-                await Share.share({
-                    title: fileName,
-                    url: saved.uri,
-                    dialogTitle: "Save or Share " + fileName
-                });
-            } catch (err) {
-                alert("Export error: " + (err.message || err));
-            }
+        if (window.AndroidNative && window.AndroidNative.saveFile) {
+            const mime = fileName.endsWith(".pdf") ? "application/pdf" : "image/jpeg";
+            window.AndroidNative.saveFile(base64Data, fileName, mime);
         } else {
             fallbackFn();
         }
