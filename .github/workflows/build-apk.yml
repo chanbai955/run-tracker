@@ -34,6 +34,41 @@ jobs:
           npx capacitor-assets generate --android --iconBackgroundColor '#00897b'
           npx cap sync android
 
+      - name: Add Native Hard-Close Plugin
+        run: |
+          PKG_DIR="android/app/src/main/java/com/prorun/tracker"
+          mkdir -p "$PKG_DIR"
+          cat << 'JAVA' > "$PKG_DIR/MainActivity.java"
+          package com.prorun.tracker;
+
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  registerPlugin(HardClosePlugin.class);
+                  super.onCreate(savedInstanceState);
+              }
+
+              @CapacitorPlugin(name = "HardClose")
+              public static class HardClosePlugin extends Plugin {
+                  @PluginMethod
+                  public void exit(PluginCall call) {
+                      getActivity().runOnUiThread(() -> {
+                          getActivity().finishAndRemoveTask();
+                          android.os.Process.killProcess(android.os.Process.myPid());
+                          System.exit(0);
+                      });
+                  }
+              }
+          }
+          JAVA
+
       - name: Build Debug APK
         working-directory: android
         run: |

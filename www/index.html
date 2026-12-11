@@ -163,11 +163,18 @@
     }
 
     function closeApp() {
-      if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
-        window.Capacitor.Plugins.App.exitApp();
-      } else {
-        window.close();
+      if (window.Capacitor && window.Capacitor.Plugins) {
+        if (window.Capacitor.Plugins.HardClose) {
+          window.Capacitor.Plugins.HardClose.exit();
+          return;
+        }
+        if (window.Capacitor.Plugins.App) {
+          window.Capacitor.Plugins.App.exitApp();
+          return;
+        }
       }
+      window.close();
+    }
     }
 
     function toggleExportMenu() { const menu = document.getElementById('exportMenu'); menu.style.display = (menu.style.display === 'block') ? 'none' : 'block'; }
