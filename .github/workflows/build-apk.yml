@@ -16,13 +16,13 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v5
         with:
-          node-version: "24"
+          node-version: '24'
 
       - name: Set up Java 17
         uses: actions/setup-java@v5
         with:
-          distribution: "temurin"
-          java-version: "17"
+          distribution: 'temurin'
+          java-version: '17'
 
       - name: Install dependencies
         run: npm install
@@ -31,14 +31,14 @@ jobs:
         run: |
           npx cap init "Pro Run Tracker" "com.prorun.tracker" --web-dir www
           npx cap add android
-          npx capacitor-assets generate --android --iconBackgroundColor "#00897b"
+          npx capacitor-assets generate --android --iconBackgroundColor '#00897b'
           npx cap sync android
 
-      - name: Inject Native Bridge
+      - name: Inject Native Bridge (Direct Exit & Save to Downloads)
         run: |
           PKG_DIR="android/app/src/main/java/com/prorun/tracker"
           mkdir -p "$PKG_DIR"
-          cat << "JAVA" > "$PKG_DIR/MainActivity.java"
+          cat << 'JAVA' > "$PKG_DIR/MainActivity.java"
           package com.prorun.tracker;
 
           import android.content.ContentValues;
